@@ -1,0 +1,25 @@
+/**
+ * Formats of the Blocks rich text (com_blocks), listed in theme.json under "blocks.formats".
+ *
+ * Used twice: in app.css for the site and in blocks-editor.css for the editor in the backend. The
+ * values come from the theme tokens (--tpl--style--global--…), which ThemeHelper injects on the site
+ * and theme-json-root.js into blocks-editor.min.css. The class names are specific enough not to
+ * change the backend (Atum).
+ */
+
+.has-primary-color {
+	color: var(--tpl--style--global--color--primary);
+}
+
+.has-secondary-color {
+	color: var(--tpl--style--global--color--secondary);
+}
+
+.has-accent-color {
+	color: var(--tpl--style--global--color--accent);
+}
+
+.is-lead {
+	font-size: var(--tpl--style--global--font-size--xl);
+	line-height: 1.6;
+}

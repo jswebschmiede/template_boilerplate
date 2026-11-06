@@ -66,7 +66,7 @@ The goal is that design tokens from the template (colors, typography, containers
 
 1. Edit tokens in [`src/theme.json`](src/theme.json) (WordPress-like structure under `settings`).
 2. **Frontend (runtime):** [`ThemeHelper`](src/src/Helper/ThemeHelper.php) parses the JSON on each request and injects them via `$wa->addInlineStyle()` in [`logic.php`](src/logic.php). Hex colors are converted to `oklch(…)` with `ozdemirburak/iris`.
-3. **Editor (build-time):** [`scripts/theme-json-root.js`](scripts/theme-json-root.js) (PostCSS) reads the same `theme.json` and prepends `:root { --tpl--… }` into `editor.min.css` for TinyMCE’s iframe. Colors are converted with `culori` to the same `oklch(L% C H)` shape. Watch mode (`pnpm run dev`) rebuilds editor CSS when `theme.json` changes.
+3. **Editor (build-time):** [`scripts/theme-json-root.js`](scripts/theme-json-root.js) (PostCSS) reads the same `theme.json` and prepends `:root { --tpl--… }` into `editor.min.css` for TinyMCE’s iframe (and into `blocks-editor.min.css` for the Blocks editor). Colors are converted with `culori` to the same `oklch(L% C H)` shape. Watch mode (`pnpm run dev`) rebuilds editor CSS when `theme.json` changes.
 4. Emitted variables use the naming scheme `--tpl--style--global--{category}--{slug}` (e.g. `--tpl--style--global--color--primary`).
 5. [`src/media/css/vendor/theme.css`](src/media/css/vendor/theme.css) maps Tailwind `@theme` tokens to those variables with `var(--tpl--style--global--…)` (no hardcoded value fallbacks — values come from PHP or the editor build).
 
@@ -88,6 +88,24 @@ Tailwind utilities such as `bg-primary` / `text-foreground` also resolve through
 - Add any scalar under `settings.color`, `settings.typography.*`, or `settings.custom.*` in `theme.json` — the helper maps them dynamically (no PHP allowlist per key).
 - For new tokens that should drive Tailwind utilities (`bg-brand`, …), also add a matching entry in `theme.css`.
 - **Breakpoints** used by `@variant` / responsive utilities must stay as static lengths in `@theme` (CSS variables are not valid inside `@media`). Runtime `--tpl--…--breakpoint--*` vars are fine for JS or non-media CSS.
+
+### Formats for the Blocks rich text
+
+`theme.json` also lists the formats of the rich text of the Blocks package (`pkg_blocks`) under `blocks.formats` (outside `settings`, so ThemeHelper and `theme-json-root.js` ignore it). They are used when Components → Blocks → Options → „Rich Text“ → „Formats From“ is set to „Template (theme.json)“ and this template is the default site template.
+
+```json
+"blocks": {
+	"formats": [
+		{ "title": "TPL_TEMPLATE_BOILERPLATE_FORMAT_PRIMARY", "class": "has-primary-color", "type": "inline" },
+		{ "title": "TPL_TEMPLATE_BOILERPLATE_FORMAT_LEAD", "class": "is-lead", "type": "block" }
+	]
+}
+```
+
+- `type`: `inline` wraps the selected text in `<span class>`, `block` sets the class of the paragraph or heading. `title` is a language key of `tpl_template_boilerplate.ini` (or plain text).
+- The classes are defined once in [`src/media/css/vendor/blocks-formats.css`](src/media/css/vendor/blocks-formats.css), using the theme tokens. `app.css` imports it for the site (layer `components`).
+- [`src/media/css/blocks-editor.css`](src/media/css/blocks-editor.css) builds `media/css/blocks-editor.min.css`, which the Blocks editor loads in the backend to show the formats. It contains only the format classes and the `:root` tokens (prepended by `theme-json-root.js` as for `editor.css`) — no Tailwind, no preflight, because the editor runs inside the backend, not in an iframe.
+- A new format: add it to `blocks.formats`, define the class in `blocks-formats.css`, add the language key.
 
 ### Composer / vendor
 

@@ -39,5 +39,29 @@
 				"site": "120rem"
 			}
 		}
+	},
+	"blocks": {
+		"formats": [
+			{
+				"title": "TPL_TEMPLATE_BOILERPLATE_FORMAT_PRIMARY",
+				"class": "has-primary-color",
+				"type": "inline"
+			},
+			{
+				"title": "TPL_TEMPLATE_BOILERPLATE_FORMAT_SECONDARY",
+				"class": "has-secondary-color",
+				"type": "inline"
+			},
+			{
+				"title": "TPL_TEMPLATE_BOILERPLATE_FORMAT_ACCENT",
+				"class": "has-accent-color",
+				"type": "inline"
+			},
+			{
+				"title": "TPL_TEMPLATE_BOILERPLATE_FORMAT_LEAD",
+				"class": "is-lead",
+				"type": "block"
+			}
+		]
 	}
 }

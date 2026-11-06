@@ -1,0 +1,9 @@
+/**
+ * Formats of the Blocks rich text in the backend editor (com_blocks loads
+ * media/templates/site/<template>/css/blocks-editor.min.css when the formats come from this template).
+ *
+ * No Tailwind and no preflight: the editor runs inside the Joomla backend (Atum), not in an iframe.
+ * Only the format classes and the theme tokens (:root, prepended by scripts/theme-json-root.js).
+ */
+
+@import './vendor/blocks-formats.css';

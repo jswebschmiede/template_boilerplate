@@ -2,7 +2,8 @@
 
 /**
  * PostCSS plugin: inject :root CSS custom properties from theme.json
- * into the TinyMCE editor.css entry (mirrors ThemeHelper.php).
+ * into the TinyMCE editor.css entry and the blocks-editor.css entry (formats of
+ * the Blocks rich text in the backend); mirrors ThemeHelper.php.
  */
 
 const fs = require('fs');
@@ -12,6 +13,8 @@ const { parse, converter } = require('culori');
 
 const PLUGIN_NAME = 'theme-json-root';
 const CSS_PREFIX = '--tpl--style--global--';
+// CSS entries that run outside the site (no ThemeHelper): TinyMCE iframe, Blocks editor in the backend
+const ENTRIES = ['editor.css', 'blocks-editor.css'];
 const toOklch = converter('oklch');
 
 /**
@@ -226,7 +229,7 @@ const themeJsonRoot = () => {
                 parent: from,
             });
 
-            if (path.basename(from) !== 'editor.css') {
+            if (!ENTRIES.includes(path.basename(from))) {
                 return;
             }
 

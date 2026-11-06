@@ -174,6 +174,8 @@ module.exports = (env, argv) => {
 		entry: {
 			app: './src/media/js/app.js',
 			editor: './src/media/css/editor.css',
+			// Formats of the Blocks rich text for the backend editor of com_blocks
+			'blocks-editor': './src/media/css/blocks-editor.css',
 		},
 		output: {
 			filename: 'media/js/[name].bundle.js',

@@ -33,3 +33,8 @@
 @import-glob "./vendor/joomla/**/*.css";
 @import-glob "./vendor/components/**/*.css";
 @import './vendor/custom.css' layer(components);
+
+/**
+ * Formats of the Blocks rich text (theme.json "blocks.formats"); also in blocks-editor.css.
+ */
+@import './vendor/blocks-formats.css' layer(components);
