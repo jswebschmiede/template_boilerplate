@@ -5,8 +5,21 @@
 			"background": "#ffffff",
 			"foreground": "#000000",
 			"primary": "#003969",
+			"primaryContent": "#ffffff",
 			"secondary": "#9C0008",
-			"accent": "#FF6901"
+			"secondaryContent": "#ffffff",
+			"accent": "#FF6901",
+			"accentContent": "#1a1a1a",
+			"info": "#3b82f6",
+			"infoContent": "#ffffff",
+			"success": "#22c55e",
+			"successContent": "#ffffff",
+			"warning": "#eab308",
+			"warningContent": "#422006",
+			"error": "#ef4444",
+			"errorContent": "#ffffff",
+			"danger": "#ef4444",
+			"dangerContent": "#ffffff"
 		},
 		"typography": {
 			"fontFamily": {

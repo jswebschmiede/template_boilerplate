@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-@source inline('{btn,btn-sm,btn-primary,btn-secondary,btn-outline,btn-info,btn-warning,btn-success,btn-danger,text-info,text-warning,text-success,text-danger}');
+@source inline('{btn,btn-neutral,btn-primary,btn-secondary,btn-accent,btn-info,btn-success,btn-warning,btn-error,btn-danger,btn-outline,btn-soft,btn-ghost,btn-link,btn-xs,btn-sm,btn-md,btn-lg,btn-xl,btn-wide,btn-block,btn-square,btn-circle,btn-active,btn-disabled,text-info,text-warning,text-success,text-danger}');
 
 @plugin 'tailwind-scrollbar' {
 	nocompatible: true;

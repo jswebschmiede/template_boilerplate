@@ -3,7 +3,7 @@ a.btn-primary {
 }
 
 a.btn-outline {
-	@apply btn btn-outline! hover:no-underline!;
+	@apply btn btn-primary btn-outline! hover:no-underline!;
 }
 
 a.btn-secondary {

@@ -15,104 +15,184 @@
 	@apply w-full max-w-full ml-0 mr-0;
 }
 
+/*
+ * Button utilities: btn + color + style + size + shape.
+ *
+ * Only `btn` sets real CSS properties. Modifiers set custom properties that `btn`
+ * reads, so modifiers never fight over the same property and their order is irrelevant.
+ *
+ * Public tokens live in theme.css (override on :root or per element, e.g. class="btn [--btn-height:3rem]").
+ */
 @utility btn {
-	background-color: transparent;
-	display: inline-flex;
-	border: 1px solid transparent;
-	padding-left: 1rem;
-	padding-right: 1rem;
-	height: 2.882rem;
-	max-height: 2.882rem;
-	text-align: center;
-	line-height: 1.5;
-	vertical-align: middle;
-	text-decoration: none;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	flex-wrap: wrap;
-	font-size: inherit;
-	cursor: pointer;
-	border-radius: 0.5rem;
-	transition-duration: 0.2s;
-	transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
-	transition-property: color, background-color, border-color, opacity, box-shadow, transform;
-	user-select: none;
-	will-change: color, background-color, border-color, opacity, box-shadow, transform;
-	touch-action: manipulation;
-	box-shadow:
-		0 0 #0000,
-		0 0 #0000,
-		0 1px 2px 0 rgba(0, 0, 0, 0.05);
+	@apply inline-flex shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-(--btn-gap) text-center align-middle leading-tight font-normal whitespace-nowrap no-underline select-none;
 
-	&:hover {
-		@apply no-underline;
-	}
+	/* Icons scale with the font size; :where() keeps specificity low so size-* on the svg still wins */
+	@apply [&>:where(svg)]:size-(--btn-icon-size) [&>:where(svg)]:shrink-0;
 
-	&:active:hover,
-	&:active:focus {
-		translate: 0 0.5px;
-	}
+	/* Size: tokens scaled by the size modifiers */
+	@apply h-[calc(var(--btn-height)*var(--btn-scale,1))] px-[calc(var(--btn-padding-x)*var(--btn-scale,1)*var(--btn-px,1))] text-[calc(var(--btn-font-size)*var(--btn-font-scale,1))];
+
+	/* Shape */
+	@apply rounded-(--btn-radius) border-(length:--btn-border-width) [border-style:var(--btn-border-style,solid)];
+
+	/* Colors (solid style as fallback) */
+	@apply border-(--btn-border,var(--btn-color)) bg-(--btn-bg,var(--btn-color)) text-(--btn-fg,var(--btn-content));
+	@apply shadow-(--btn-elevation,var(--btn-shadow));
+
+	@apply transition-[color,background-color,border-color,box-shadow,translate] duration-200 ease-out;
+
+	/* Hover, plus the same look for .btn-active and aria-pressed="true" */
+	@apply hover:border-(--btn-border-hover,var(--btn-bg-hover,color-mix(in_oklab,var(--btn-color)_88%,black))) hover:bg-(--btn-bg-hover,color-mix(in_oklab,var(--btn-color)_88%,black)) hover:text-(--btn-fg-hover,var(--btn-fg,var(--btn-content)));
+	@apply aria-pressed:border-(--btn-border-hover,var(--btn-bg-hover,color-mix(in_oklab,var(--btn-color)_88%,black))) aria-pressed:bg-(--btn-bg-hover,color-mix(in_oklab,var(--btn-color)_88%,black)) aria-pressed:text-(--btn-fg-hover,var(--btn-fg,var(--btn-content)));
+	@apply [&.btn-active]:border-(--btn-border-hover,var(--btn-bg-hover,color-mix(in_oklab,var(--btn-color)_88%,black))) [&.btn-active]:bg-(--btn-bg-hover,color-mix(in_oklab,var(--btn-color)_88%,black)) [&.btn-active]:text-(--btn-fg-hover,var(--btn-fg,var(--btn-content)));
+
+	@apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--btn-tint);
+	@apply active:translate-y-px;
+
+	/* Disabled: native attribute, aria-disabled (links) or .btn-disabled */
+	@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&.btn-disabled]:pointer-events-none [&.btn-disabled]:opacity-50;
 }
 
-@utility btn-sm {
-	@apply px-2 py-1 text-sm h-8 max-h-8;
+/* Colors */
+@utility btn-neutral {
+	--btn-color: var(--color-neutral);
+	--btn-content: var(--color-neutral-content);
+	--btn-tint: var(--color-neutral);
+	--btn-tint-content: var(--color-neutral-content);
 }
 
 @utility btn-primary {
-	@apply bg-primary text-white;
-
-	&:hover {
-		@apply bg-primary/80;
-	}
+	--btn-color: var(--color-primary);
+	--btn-content: var(--color-primary-content);
+	--btn-tint: var(--color-primary);
+	--btn-tint-content: var(--color-primary-content);
 }
 
 @utility btn-secondary {
-	@apply bg-secondary text-white;
-
-	&:hover {
-		@apply bg-secondary/80;
-	}
+	--btn-color: var(--color-secondary);
+	--btn-content: var(--color-secondary-content);
+	--btn-tint: var(--color-secondary);
+	--btn-tint-content: var(--color-secondary-content);
 }
 
-@utility btn-outline {
-	@apply border-primary text-primary;
-
-	&:hover {
-		@apply bg-primary/80 border-primary/80;
-	}
+@utility btn-accent {
+	--btn-color: var(--color-accent);
+	--btn-content: var(--color-accent-content);
+	--btn-tint: var(--color-accent);
+	--btn-tint-content: var(--color-accent-content);
 }
 
 @utility btn-info {
-	@apply bg-blue-500 text-white;
-
-	&:hover {
-		@apply bg-blue-600;
-	}
-}
-
-@utility btn-warning {
-	@apply bg-yellow-500 text-white;
-
-	&:hover {
-		@apply bg-yellow-600;
-	}
+	--btn-color: var(--color-info);
+	--btn-content: var(--color-info-content);
+	--btn-tint: var(--color-info);
+	--btn-tint-content: var(--color-info-content);
 }
 
 @utility btn-success {
-	@apply bg-green-500 text-white;
+	--btn-color: var(--color-success);
+	--btn-content: var(--color-success-content);
+	--btn-tint: var(--color-success);
+	--btn-tint-content: var(--color-success-content);
+}
 
-	&:hover {
-		@apply bg-green-600;
-	}
+@utility btn-warning {
+	--btn-color: var(--color-warning);
+	--btn-content: var(--color-warning-content);
+	--btn-tint: var(--color-warning);
+	--btn-tint-content: var(--color-warning-content);
+}
+
+@utility btn-error {
+	--btn-color: var(--color-error);
+	--btn-content: var(--color-error-content);
+	--btn-tint: var(--color-error);
+	--btn-tint-content: var(--color-error-content);
 }
 
 @utility btn-danger {
-	@apply bg-red-500 text-white;
+	@apply btn-error;
+}
 
-	&:hover {
-		@apply bg-red-600;
-	}
+/* Styles */
+@utility btn-outline {
+	--btn-bg: transparent;
+	--btn-fg: var(--btn-tint);
+	--btn-border: var(--btn-tint);
+	--btn-bg-hover: var(--btn-tint);
+	--btn-fg-hover: var(--btn-tint-content);
+	--btn-border-hover: var(--btn-tint);
+	--btn-elevation: 0 0 #0000;
+}
+
+@utility btn-soft {
+	--btn-bg: color-mix(in oklab, var(--btn-tint) 12%, transparent);
+	--btn-fg: var(--btn-tint);
+	--btn-border: transparent;
+	--btn-bg-hover: var(--btn-tint);
+	--btn-fg-hover: var(--btn-tint-content);
+	--btn-border-hover: var(--btn-tint);
+	--btn-elevation: 0 0 #0000;
+}
+
+@utility btn-ghost {
+	--btn-bg: transparent;
+	--btn-fg: var(--btn-tint);
+	--btn-border: transparent;
+	--btn-bg-hover: color-mix(in oklab, var(--btn-tint) 10%, transparent);
+	--btn-fg-hover: var(--btn-tint);
+	--btn-border-hover: transparent;
+	--btn-elevation: 0 0 #0000;
+}
+
+@utility btn-link {
+	@apply btn-ghost underline-offset-4 hover:underline;
+	--btn-bg-hover: transparent;
+}
+
+/* Sizes: scale the tokens instead of replacing them */
+@utility btn-xs {
+	--btn-scale: 0.6;
+	--btn-font-scale: 0.75;
+}
+
+@utility btn-sm {
+	--btn-scale: 0.8;
+	--btn-font-scale: 0.875;
+}
+
+@utility btn-md {
+	--btn-scale: 1;
+	--btn-font-scale: 1;
+}
+
+@utility btn-lg {
+	--btn-scale: 1.2;
+	--btn-font-scale: 1.125;
+}
+
+@utility btn-xl {
+	--btn-scale: 1.4;
+	--btn-font-scale: 1.25;
+}
+
+/* Shapes */
+@utility btn-wide {
+	@apply min-w-64;
+}
+
+@utility btn-block {
+	@apply w-full;
+}
+
+@utility btn-square {
+	@apply aspect-square;
+	--btn-px: 0;
+}
+
+@utility btn-circle {
+	@apply btn-square;
+	--btn-radius: 9999px;
 }
 
 /* Shadows */
@@ -139,22 +219,6 @@
 
 @utility animate-button-pop {
 	animation: button-pop 0.25s ease-out;
-}
-
-@utility text-info {
-	@apply text-blue-500;
-}
-
-@utility text-warning {
-	@apply text-yellow-500;
-}
-
-@utility text-success {
-	@apply text-green-500;
-}
-
-@utility text-danger {
-	@apply text-red-500;
 }
 
 @utility badge {

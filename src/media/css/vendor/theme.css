@@ -2,8 +2,28 @@
 	--color-background: var(--tpl--style--global--color--background);
 	--color-foreground: var(--tpl--style--global--color--foreground);
 	--color-primary: var(--tpl--style--global--color--primary);
+	--color-primary-content: var(--tpl--style--global--color--primary-content);
 	--color-secondary: var(--tpl--style--global--color--secondary);
+	--color-secondary-content: var(--tpl--style--global--color--secondary-content);
 	--color-accent: var(--tpl--style--global--color--accent);
+	--color-accent-content: var(--tpl--style--global--color--accent-content);
+	--color-info: var(--tpl--style--global--color--info);
+	--color-info-content: var(--tpl--style--global--color--info-content);
+	--color-success: var(--tpl--style--global--color--success);
+	--color-success-content: var(--tpl--style--global--color--success-content);
+	--color-warning: var(--tpl--style--global--color--warning);
+	--color-warning-content: var(--tpl--style--global--color--warning-content);
+	--color-error: var(--tpl--style--global--color--error);
+	--color-error-content: var(--tpl--style--global--color--error-content);
+	--color-danger: var(--tpl--style--global--color--danger);
+	--color-danger-content: var(--tpl--style--global--color--danger-content);
+
+	--color-base-100: var(--color-background);
+	--color-base-200: color-mix(in oklab, var(--color-foreground) 6%, var(--color-background));
+	--color-base-300: color-mix(in oklab, var(--color-foreground) 12%, var(--color-background));
+	--color-base-content: var(--color-foreground);
+	--color-neutral: color-mix(in oklab, var(--color-foreground) 80%, var(--color-background));
+	--color-neutral-content: var(--color-background);
 
 	--font-sans: var(--tpl--style--global--font-family--sans);
 	--font-fa-classic: var(--tpl--style--global--font-family--fa-classic);
@@ -28,4 +48,22 @@
 	--container-wide: var(--tpl--style--global--container--wide); /* 1024px */
 	--container-big: var(--tpl--style--global--container--big); /* 1440px */
 	--container-site: var(--tpl--style--global--container--site); /* 1920px */
+
+	/* Button */
+	--btn-height: 2.5rem;
+	--btn-padding-x: 1rem;
+	--btn-radius: 0.5rem;
+	--btn-border-width: 1px;
+	--btn-font-size: 1rem;
+	--btn-gap: 0.5rem;
+	--btn-icon-size: 1.2em;
+	--btn-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+
+	/* Fill color and its readable text color (solid style) */
+	--btn-color: var(--color-base-200);
+	--btn-content: var(--color-base-content);
+
+	/* Color used by outline, soft, ghost and link styles */
+	--btn-tint: var(--color-base-content);
+	--btn-tint-content: var(--color-base-100);
 }

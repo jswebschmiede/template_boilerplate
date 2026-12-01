@@ -64,7 +64,7 @@ fieldset + fieldset {
 
 .convertforms .cf-btn,
 .convertforms button[type='submit'] {
-	@apply btn btn-outline;
+	@apply btn btn-primary btn-outline;
 }
 
 .convertforms .cf-text-right {
