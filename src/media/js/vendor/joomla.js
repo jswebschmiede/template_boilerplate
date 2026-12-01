@@ -3,6 +3,8 @@
 (function () {
 	/**
 	 * Removes the main article section when the article body has no content.
+	 * The section stays if it contains blocks of pkg_blocks (wrapper ".blocks" with rendered blocks),
+	 * so articles that consist of blocks only are shown.
 	 *
 	 * @returns {void}
 	 */
@@ -17,7 +19,13 @@
 		const entryContent = article ? article.closest('.entry-content') : null;
 		const section = entryContent ? entryContent.parentElement : article;
 
-		if (section) {
+		if (!section) {
+			return;
+		}
+
+		const hasBlocks = [...section.querySelectorAll('.blocks')].some((blocks) => blocks.childElementCount > 0);
+
+		if (!hasBlocks) {
 			section.remove();
 		}
 	}
