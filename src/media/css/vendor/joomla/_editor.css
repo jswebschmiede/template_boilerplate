@@ -1,12 +1,12 @@
-a.btn-primary {
+.btn-primary {
 	@apply btn btn-primary! hover:no-underline!;
 }
 
-a.btn-outline {
+.btn-outline {
 	@apply btn btn-primary btn-outline! hover:no-underline!;
 }
 
-a.btn-secondary {
+.btn-secondary {
 	@apply btn btn-secondary! hover:no-underline!;
 }
 
