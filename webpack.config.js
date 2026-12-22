@@ -170,7 +170,7 @@ module.exports = (env, argv) => {
 
 	return {
 		mode: isProduction ? 'production' : 'development',
-		devtool: isProduction ? 'source-map' : 'eval-source-map',
+		devtool: isProduction ? false : 'eval-source-map',
 		entry: {
 			app: './src/media/js/app.js',
 			editor: './src/media/css/editor.css',
