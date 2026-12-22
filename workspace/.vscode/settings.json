@@ -1,0 +1,23 @@
+{
+    "files.associations": {
+        "*.css": "tailwindcss"
+    },
+    "tailwindCSS.includeLanguages": {
+        "php": "html"
+    },
+    "tailwindCSS.experimental.configFile": {
+        "joomla_components/template_boilerplate/src/media/css/app.css": "joomla_components/template_boilerplate/**"
+    },
+
+    "phpsab.standard": "joomla_components/template_boilerplate/phpcs.xml",
+    "phpsab.composerJsonPath": "joomla_components/template_boilerplate/composer.json",
+    "phpsab.executablePathCS": "joomla_components/template_boilerplate/src/vendor/bin/phpcs",
+    "phpsab.executablePathCBF": "joomla_components/template_boilerplate/src/vendor/bin/phpcbf",
+    "phpsab.snifferEnable": true,
+    "phpsab.fixerEnable": true,
+    "phpsab.snifferShowSources": true,
+    "[php]": {
+        "editor.defaultFormatter": "valeryanm.vscode-phpsab",
+        "editor.formatOnSave": true
+    }
+}

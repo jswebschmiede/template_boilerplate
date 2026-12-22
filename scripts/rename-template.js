@@ -95,7 +95,18 @@ function getReplacements(templateName) {
 }
 
 /**
+ * Escapes a string for literal use in a regular expression.
+ *
+ * @param {string} value Text to escape
+ * @returns {string} Escaped text
+ */
+function escapeRegExp(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
  * Applies all replacements to a string in a stable order (longer keys first).
+ * Names of other repos such as mod_boilerplate or com_boilerplate are left alone.
  *
  * @param {string} content Original content
  * @param {Record<string, string>} replacements Replacement map
@@ -107,7 +118,11 @@ function applyReplacements(content, replacements) {
     );
 
     return orderedEntries.reduce(
-        (updatedContent, [search, replacement]) => updatedContent.replaceAll(search, replacement),
+        (updatedContent, [search, replacement]) =>
+            updatedContent.replace(
+                new RegExp(`(?<!(?:mod|com)_)${escapeRegExp(search)}`, 'g'),
+                () => replacement
+            ),
         content
     );
 }
