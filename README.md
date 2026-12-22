@@ -22,7 +22,7 @@ Template Boilerplate is a base template for Joomla, serving as a starting point 
 
 - Node.js (version 21.5.0 or higher)
 - pnpm (can be installed globally with `npm install -g pnpm`)
-- Composer (for PHP dependencies such as color conversion)
+- Composer (for PHP dependencies such as color conversion; `pnpm build` runs it)
 - Joomla 5.x or higher (tested with Joomla 5.0)
 - PHP 8.3 or higher (tested with PHP 8.3)
 
@@ -44,8 +44,10 @@ Template Boilerplate is a base template for Joomla, serving as a starting point 
 
     ```
     pnpm install
-    composer install --no-dev
+    composer install
     ```
+
+    `composer install` includes the dev tools PHPCS, PHPCBF and Rector, which linting needs.
 
 ## Rename the template
 
@@ -109,7 +111,9 @@ Tailwind utilities such as `bg-primary` / `text-foreground` also resolve through
 
 ### Composer / vendor
 
-PHP dependencies are installed into `src/vendor` (`composer.json` → `vendor-dir`). Run `composer install --no-dev` before packaging so Iris is included with the template.
+PHP dependencies are installed into `src/vendor` (`composer.json` → `vendor-dir`). `pnpm build` runs `composer install --no-dev`, so the ZIP contains Iris but not PHPCS, PHPCBF and Rector.
+
+This also removes the dev tools from your `src/vendor`. The next `pnpm dev` or `pnpm dev:debug` restores them if they are missing; without a dev build, run `composer install`.
 
 ## Usage
 
@@ -139,11 +143,10 @@ pnpm run dev
 To create a production-ready version of your template:
 
 ```
-composer install --no-dev
 pnpm run build
 ```
 
-This creates an optimized version of the template and packages it into a ZIP file for installation in Joomla.
+This installs the PHP dependencies without dev tools (see [Composer / vendor](#composer--vendor)), creates an optimized version of the template and packages it into a ZIP file for installation in Joomla. If Composer fails, the build stops.
 
 After installing or updating the template in Joomla, clear `administrator/cache/autoload_psr4.php` (or reinstall) so the template namespace for `ThemeHelper` is registered.
 
