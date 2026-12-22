@@ -5,6 +5,8 @@
 .DS_Store
 .idea
 .vscode
+!workspace/.vscode
+__pycache__
 .docker
 /docker-compose.yml
 /nbproject

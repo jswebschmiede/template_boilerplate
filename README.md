@@ -22,7 +22,7 @@ Template Boilerplate is a base template for Joomla, serving as a starting point 
 
 - Node.js (version 21.5.0 or higher)
 - pnpm (can be installed globally with `npm install -g pnpm`)
-- Composer (for PHP dependencies such as color conversion)
+- Composer (for PHP dependencies such as color conversion; `pnpm build` runs it)
 - Joomla 5.x or higher (tested with Joomla 5.0)
 - PHP 8.3 or higher (tested with PHP 8.3)
 
@@ -44,8 +44,10 @@ Template Boilerplate is a base template for Joomla, serving as a starting point 
 
     ```
     pnpm install
-    composer install --no-dev
+    composer install
     ```
+
+    `composer install` includes the dev tools PHPCS, PHPCBF and Rector, which linting needs.
 
 ## Rename the template
 
@@ -56,7 +58,27 @@ pnpm rename -- acmeshop
 pnpm rename -- acmeshop --dry-run
 ```
 
-Language files such as `tpl_template_boilerplate.ini` are renamed to `tpl_acmeshop.ini`. The project folder is not renamed; rename `template_boilerplate` to `acmeshop` afterwards.
+Language files such as `tpl_template_boilerplate.ini` are renamed to `tpl_acmeshop.ini`. The project folder is not renamed; rename `template_boilerplate` to `acmeshop` afterwards. Names of other repos such as `mod_boilerplate` and `com_boilerplate` are left alone.
+
+## Workspace setup (VS Code and Claude Code)
+
+[`workspace/`](workspace) contains the VS Code settings and the Claude Code setup (`CLAUDE.md`, hooks and rules). Both tools read them from the folder you open, the workspace root (`joomla_dev/` under [Development Mode](#development-mode)), so a script copies them there. Keep this order, because the VS Code paths only match once the folder is renamed:
+
+1. `pnpm rename -- <slug>`
+2. Rename the project folder to the slug
+3. `pnpm setup:workspace`
+
+```
+pnpm setup:workspace
+pnpm setup:workspace --dry-run
+pnpm setup:workspace --force
+```
+
+Existing files are never overwritten; the script skips and lists them. `--force` overwrites them, `--dry-run` only prints what would happen. The script aborts if the template is not in a folder named `joomla_components`.
+
+- Linting needs the Composer dev tools (`composer install`). Without them, the lint hook skips every file.
+- The Claude Code hooks need `python3`.
+- Formatting PHP on save needs the VS Code extension `valeryanm.vscode-phpsab`.
 
 ## theme.json
 
@@ -109,7 +131,9 @@ Tailwind utilities such as `bg-primary` / `text-foreground` also resolve through
 
 ### Composer / vendor
 
-PHP dependencies are installed into `src/vendor` (`composer.json` → `vendor-dir`). Run `composer install --no-dev` before packaging so Iris is included with the template.
+PHP dependencies are installed into `src/vendor` (`composer.json` → `vendor-dir`). `pnpm build` runs `composer install --no-dev`, so the ZIP contains Iris but not PHPCS, PHPCBF and Rector.
+
+This also removes the dev tools from your `src/vendor`. The next `pnpm dev` or `pnpm dev:debug` restores them if they are missing; without a dev build, run `composer install`.
 
 ## Usage
 
@@ -139,11 +163,10 @@ pnpm run dev
 To create a production-ready version of your template:
 
 ```
-composer install --no-dev
 pnpm run build
 ```
 
-This creates an optimized version of the template and packages it into a ZIP file for installation in Joomla.
+This installs the PHP dependencies without dev tools (see [Composer / vendor](#composer--vendor)), creates an optimized version of the template and packages it into a ZIP file for installation in Joomla. If Composer fails, the build stops.
 
 After installing or updating the template in Joomla, clear `administrator/cache/autoload_psr4.php` (or reinstall) so the template namespace for `ThemeHelper` is registered.
 

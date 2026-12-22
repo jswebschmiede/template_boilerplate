@@ -3,10 +3,11 @@
 	"version": "1.0.0",
 	"description": "",
 	"scripts": {
-		"build": "webpack --mode production",
-		"dev": "webpack --mode development --watch",
-		"dev:debug": "WEBPACK_DEBUG=1 webpack --mode development --progress",
-		"rename": "node scripts/rename-template.js"
+		"build": "composer install --no-dev --no-interaction --optimize-autoloader && webpack --mode production",
+		"dev": "node scripts/ensure-composer-deps.js && webpack --mode development --watch",
+		"dev:debug": "node scripts/ensure-composer-deps.js && WEBPACK_DEBUG=1 webpack --mode development --progress",
+		"rename": "node scripts/rename-template.js",
+		"setup:workspace": "node scripts/setup-workspace.js"
 	},
 	"keywords": [],
 	"author": "",
