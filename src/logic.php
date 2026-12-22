@@ -14,6 +14,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
+use JSch\Template\Boilerplate\Site\Helper\FontHelper;
 use JSch\Template\Boilerplate\Site\Helper\ThemeHelper;
 
 /** @var Joomla\CMS\Document\HtmlDocument $this */
@@ -51,6 +52,14 @@ $this->addHeadLink('media/templates/site/' . $this->template . '/images/favicon.
 $this->addHeadLink('media/templates/site/' . $this->template . '/images/apple-touch-icon.png', 'apple-touch-icon', 'rel', ['sizes' => '180x180']);
 $this->addHeadLink('media/templates/site/' . $this->template . '/images/favicon.ico', 'shortcut icon', 'rel', ['type' => 'image/vnd.microsoft.icon']);
 
+// Fonts from media/fonts used above the fold, e.g. 'roboto-v51-latin-regular.woff2'
+$preloadFonts = [];
+
+// An empty list would make the helper preload every woff2 file
+if ($preloadFonts !== []) {
+    FontHelper::preloadFonts($this, $preloadFonts);
+}
+
 $this->setMetaData('viewport', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1');
 $this->setMetaData('content-type', 'text/html', true);
 $this->setMetaData('apple-mobile-web-app-title', $sitename, true);
@@ -77,6 +86,7 @@ if ($templateparams['logoFile']) {
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
 $wa = $this->getWebAssetManager();
 $wa->registerAndUseStyle('fontawesome', 'media/system/css/joomla-fontawesome.min.css');
+FontHelper::preloadAssetFonts($this, 'fontawesome', ['fa-solid-900']);
 $wa->useStyle('template.boilerplate.app');
 $wa->useScript('template.boilerplate.app');
 

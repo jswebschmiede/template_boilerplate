@@ -9,6 +9,8 @@
  * @author      Jörg Schöneburg <info@joerg-schoeneburg.de> - https://joerg-schoeneburg.de
  */
 
+declare(strict_types=1);
+
 defined('_JEXEC') or die;
 
 // variables
@@ -38,9 +40,6 @@ $wa->addInlineScript('document.getElementsByTagName("html")[0].className += " js
 $this->addHeadLink(HTMLHelper::_('image', 'favicon.svg', '', [], true, 1), 'icon', 'rel', ['type' => 'image/svg+xml']);
 $this->addHeadLink(HTMLHelper::_('image', 'favicon.ico', '', [], true, 1), 'alternate icon', 'rel', ['type' => 'image/vnd.microsoft.icon']);
 $this->addHeadLink(HTMLHelper::_('image', 'favicon-pinned.svg', '', [], true, 1), 'mask-icon', 'rel', ['color' => '#000']);
-
-// Defer font awesome
-$wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
 ?>
 
 <!DOCTYPE html>
@@ -65,7 +64,7 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                     <?php if ($app->get('offline_image')) : ?>
                         <?php echo HTMLHelper::_('image', $app->get('offline_image'), $sitename, [], false, 0); ?>
                     <?php endif; ?>
-                    <?php if ($app->get('display_offline_message', 1) == 1 && str_replace(' ', '', $app->get('offline_message')) != '') : ?>
+                    <?php if ($app->get('display_offline_message', 1) == 1 && str_replace(' ', '', (string) $app->get('offline_message', '')) != '') : ?>
                         <p class="text-lg"><?php echo $app->get('offline_message'); ?></p>
                     <?php elseif ($app->get('display_offline_message', 1) == 2) : ?>
                         <p class="text-lg"><?php echo Text::_('JOFFLINE_MESSAGE'); ?></p>
@@ -81,15 +80,33 @@ $wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
                             <input name="password" class="mb-4 form-input" id="password" type="password">
 
                             <?php foreach ($extraButtons as $button) :
-                                $dataAttributeKeys = array_filter(array_keys($button), fn($key) => str_starts_with($key, 'data-'));
+                                // Build the attribute string in PHP: inline control structures inside the tag break phpcbf formatting.
+                                $attributes = [
+                                    'type'  => 'button',
+                                    'class' => trim('btn btn-primary ' . ($button['class'] ?? '')),
+                                ];
+
+                                foreach ($button as $key => $value) {
+                                    if (str_starts_with((string) $key, 'data-')) {
+                                        $attributes[$key] = $value;
+                                    }
+                                }
+
+                                if (!empty($button['onclick'])) {
+                                    $attributes['onclick'] = $button['onclick'];
+                                }
+
+                                $attributes['title'] = Text::_($button['label']);
+                                $attributes['id']    = $button['id'];
+
+                                $attributeString = implode(' ', array_map(
+                                    fn($key, $value) => $key . '="' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '"',
+                                    array_keys($attributes),
+                                    $attributes
+                                ));
                                 ?>
                                 <div class="mb-4">
-                                    <button type="button" class="btn btn-primary <?php echo $button['class'] ?? '' ?>" <?php foreach ($dataAttributeKeys as $key) :
-                                        ?>         <?php echo $key ?>="<?php echo $button[$key] ?>" <?php
-                                                                                 endforeach; ?>     <?php if ($button['onclick']) :
-    ?> onclick="<?php echo $button['onclick'] ?>" <?php
-                                                                                 endif; ?>
-                                        title="<?php echo Text::_($button['label']) ?>" id="<?php echo $button['id'] ?>">
+                                    <button <?php echo $attributeString; ?>>
                                         <?php if (!empty($button['icon'])) : ?>
                                             <span class="<?php echo $button['icon'] ?>"></span>
                                         <?php elseif (!empty($button['image'])) : ?>
