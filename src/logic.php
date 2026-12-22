@@ -13,6 +13,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use JSch\Template\Boilerplate\Site\Helper\FontHelper;
 use JSch\Template\Boilerplate\Site\Helper\ThemeHelper;
@@ -45,6 +46,10 @@ $templateparams = $app->getTemplate(true)->params;
 
 // check frontpage
 ($menu->home == 1) ? $home = true : $home = false;
+
+// Home page URL of the current language (falls back to the "All" home page)
+$homeItem = $app->getMenu()->getDefault($app->getLanguage()->getTag());
+$homeUrl  = $homeItem ? Route::_('index.php?Itemid=' . (int) $homeItem->id, false) : Uri::root(true) . '/';
 
 // Browsers support SVG favicons
 $this->addHeadLink('media/templates/site/' . $this->template . '/images/favicon-96x96.png', 'icon', 'rel', ['type' => 'image/png', 'sizes' => '96x96']);

@@ -12,7 +12,6 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Uri\Uri;
 
 /** @var Joomla\CMS\Document\HtmlDocument $doc */
 
@@ -23,6 +22,7 @@ $doc = Factory::getApplication()->getDocument();
 $templateparams = $displayData['templateparams'];
 $logo = $displayData['logo'];
 $home = $displayData['home'];
+$homeUrl = $displayData['homeUrl'];
 
 ?>
 
@@ -37,7 +37,7 @@ $home = $displayData['home'];
                 <?php endif; ?>
             </div>
         <?php else : ?>
-            <a href="<?php echo Uri::base(); ?>" class="f-header__logo">
+            <a href="<?php echo htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8'); ?>" class="f-header__logo">
                 <?php if ((bool) $templateparams['brand']) : ?>
                     <?php echo $logo; ?>
                 <?php endif; ?>
@@ -59,7 +59,7 @@ $home = $displayData['home'];
                         <?php endif; ?>
                     </div>
                 <?php else : ?>
-                    <a href="<?php echo Uri::base(); ?>" class="f-header__logo">
+                    <a href="<?php echo htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8'); ?>" class="f-header__logo">
                         <?php if ((bool) $templateparams['brand']) : ?>
                             <?php echo $logo; ?>
                         <?php endif; ?>
