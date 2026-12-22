@@ -8,7 +8,6 @@ const webpack = require('webpack');
 const chalk = require('chalk');
 const logSymbols = require('log-symbols');
 const fs = require('fs');
-const rimraf = require('rimraf');
 const BrowserSyncPlugin = require('browser-sync-webpack-plugin');
 
 let lastPercentage = 0;
@@ -68,13 +67,76 @@ const createProgressBar = (percentage) => {
 	return chalk.green('█'.repeat(filledWidth)) + chalk.gray('█'.repeat(emptyWidth));
 };
 
+/**
+ * Empties existing directories.
+ * @param {string[]} directories Absolute directories to empty
+ * @returns {void}
+ */
 const cleanDirectories = (directories) => {
 	directories.forEach((dir) => {
-		if (fs.existsSync(dir)) {
-			rimraf.sync(`${dir}/*`);
+		if (!fs.existsSync(dir)) {
+			return;
 		}
+
+		fs.readdirSync(dir).forEach((entry) => {
+			fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
+		});
 	});
 };
+
+/**
+ * Copies the built files into the Joomla installation.
+ *
+ * Runs after webpack has written dist, so a single build installs the current state.
+ */
+class InstallToJoomlaPlugin {
+	/**
+	 * @param {string} joomlaPath Absolute path of the Joomla installation
+	 */
+	constructor(joomlaPath) {
+		this.joomlaPath = joomlaPath;
+		this.installed = false;
+	}
+
+	/**
+	 * Maps a file in dist to its place in the Joomla installation.
+	 * @param {string} file Path relative to dist
+	 * @returns {string} Absolute target path
+	 */
+	getTarget(file) {
+		if (file.startsWith('media/')) {
+			return path.join(this.joomlaPath, 'media/templates/site/template_boilerplate', file.slice('media/'.length));
+		}
+
+		if (file.startsWith('language/')) {
+			return path.join(this.joomlaPath, file);
+		}
+
+		return path.join(this.joomlaPath, 'templates/template_boilerplate', file);
+	}
+
+	/**
+	 * @param {import('webpack').Compiler} compiler Webpack compiler
+	 * @returns {void}
+	 */
+	apply(compiler) {
+		compiler.hooks.afterEmit.tap('InstallToJoomlaPlugin', (compilation) => {
+			// The first build fills the cleaned folders, watch rebuilds copy only what changed
+			const files = this.installed
+				? [...compilation.emittedAssets]
+				: compilation.getAssets().map((asset) => asset.name);
+
+			files.forEach((file) => {
+				const target = this.getTarget(file);
+
+				fs.mkdirSync(path.dirname(target), { recursive: true });
+				fs.copyFileSync(path.join(compiler.outputPath, file), target);
+			});
+
+			this.installed = true;
+		});
+	}
+}
 
 module.exports = (env, argv) => {
 	const isProduction = argv.mode === 'production';
@@ -117,55 +179,6 @@ module.exports = (env, argv) => {
 
 		// Clean directories before build
 		cleanDirectories(directoriesToClean);
-
-		copyPatterns.push(
-			{
-				from: 'dist/templateDetails.xml',
-				to: path.join(joomlaPath, 'templates/template_boilerplate'),
-			},
-			{
-				from: 'dist/joomla.asset.json',
-				to: path.join(joomlaPath, 'templates/template_boilerplate'),
-			},
-			{
-				from: 'dist/html',
-				to: path.join(joomlaPath, 'templates/template_boilerplate/html'),
-			},
-			{
-				from: 'dist/media',
-				to: path.join(joomlaPath, 'media/templates/site/template_boilerplate'),
-			},
-			{
-				from: 'dist/language/**/*.ini',
-				to: ({ context, absoluteFilename }) => {
-					const relativePath = path.relative(context, absoluteFilename);
-					const parts = relativePath.split(path.sep);
-					const lang = parts[parts.length - 2]; // take the second last part of the path as language code
-					return path.join(joomlaPath, 'language', lang, path.basename(absoluteFilename));
-				},
-				noErrorOnMissing: true,
-				force: true,
-			},
-			{
-				from: 'dist/*.php',
-				to: ({ context, absoluteFilename }) => {
-					const fileName = path.basename(absoluteFilename);
-					return path.join(joomlaPath, 'templates/template_boilerplate', fileName);
-				},
-			},
-			{
-				from: 'dist/theme.json',
-				to: path.join(joomlaPath, 'templates/template_boilerplate'),
-			},
-			{
-				from: 'dist/src',
-				to: path.join(joomlaPath, 'templates/template_boilerplate/src'),
-			},
-			{
-				from: 'dist/vendor',
-				to: path.join(joomlaPath, 'templates/template_boilerplate/vendor'),
-			},
-		);
 	}
 
 	return {
@@ -263,6 +276,7 @@ module.exports = (env, argv) => {
 					}),
 				]
 				: [
+					new InstallToJoomlaPlugin(joomlaPath),
 					new BrowserSyncPlugin(
 						{
 							proxy: siteUrl,

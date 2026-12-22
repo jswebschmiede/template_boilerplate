@@ -54,7 +54,8 @@ require(JPATH_THEMES . '/' . $this->template . '/logic.php');
         <?php echo LayoutHelper::render('template.header', [
             'templateparams' => $templateparams,
             'logo' => $logo,
-            'home' => $home
+            'home' => $home,
+            'homeUrl' => $homeUrl
         ]); ?>
 
         <?php if ($this->countModules('header', true)) : ?>

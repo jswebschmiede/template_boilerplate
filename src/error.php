@@ -44,12 +44,14 @@ $errorCode = $this->error->getCode();
         <?php echo LayoutHelper::render('template.adminbar'); ?>
 
         <?php if ($templateparams["pagePreloader"] == 1) : ?>
-            <?php echo LayoutHelper::render('tempalte.preloader'); ?>
+            <?php echo LayoutHelper::render('template.preloader'); ?>
         <?php endif; ?>
 
         <?php echo LayoutHelper::render('template.header', [
             'templateparams' => $templateparams,
-            'logo' => $logo
+            'logo' => $logo,
+            'home' => false, // error pages always link the logo to the home page
+            'homeUrl' => $homeUrl
         ]); ?>
 
         <?php if ($this->countModules('header', true)) : ?>
@@ -82,7 +84,7 @@ $errorCode = $this->error->getCode();
                                         <li><?php echo Text::_('JERROR_LAYOUT_YOU_HAVE_NO_ACCESS_TO_THIS_PAGE'); ?></li>
                                     </ul>
                                     <p><?php echo Text::_('JERROR_LAYOUT_GO_TO_THE_HOME_PAGE'); ?></p>
-                                    <p><a href="<?php echo $this->baseurl; ?>/index.php" class="btn btn-secondary"><span
+                                    <p><a href="<?php echo htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary"><span
                                                 class="icon-home" aria-hidden="true"></span>
                                             <?php echo Text::_('JERROR_LAYOUT_HOME_PAGE'); ?></a></p>
                                     <hr>
